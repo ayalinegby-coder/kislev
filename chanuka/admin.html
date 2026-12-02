@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>מעקב – מוסיפות אור בחנוכה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Assistant:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#040828;--bg2:#0a0f3d;--flame:#fff27a;--ink:#f4f1ff;--frame:#7a4dff;--line:rgba(255,255,255,.12)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);
+    color:var(--ink);font-family:'Assistant',system-ui,sans-serif}
+  .neon{font-family:'Amatic SC','Assistant',sans-serif;font-weight:700;color:#fff8d6;
+    text-shadow:0 0 4px #fff3a0,0 0 12px var(--flame),0 0 26px #ffcf3d}
+  .wrap{max-width:1200px;margin:0 auto;padding:22px 20px 60px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(38px,5vw,60px);line-height:1}
+  .sub{opacity:.75;font-weight:600}
+  .tools{display:flex;gap:8px;align-items:center}
+  .tools button{background:none;border:1px solid rgba(255,255,255,.3);color:var(--ink);border-radius:20px;
+    padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+  .tools button:hover{border-color:#fff}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:22px 0}
+  .stat{border:2px solid var(--frame);border-radius:18px;padding:14px 16px;
+    box-shadow:0 0 8px rgba(122,77,255,.6),inset 0 0 12px rgba(122,77,255,.25);background:rgba(8,12,50,.7)}
+  .stat b{display:block;font-size:40px;line-height:1.1;color:#fff8d6;text-shadow:0 0 10px rgba(255,242,122,.7)}
+  .stat span{opacity:.8;font-weight:600}
+
+  h2{font-size:36px;margin:30px 0 10px}
+  .daybars{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;align-items:end;height:190px;
+    padding:10px 6px 0;border-bottom:1px solid var(--line)}
+  .bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+  .bar i{display:block;width:70%;max-width:60px;border-radius:10px 10px 0 0;background:var(--c);box-shadow:0 0 12px var(--c);min-height:3px}
+  .bar em{font-style:normal;font-weight:800}
+  .daynames{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;text-align:center;font-weight:700;font-size:14px;opacity:.85;padding-top:6px}
+
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+  th{font-size:14px;opacity:.75;font-weight:700}
+  tbody tr.cls{cursor:pointer}
+  tbody tr.cls:hover{background:rgba(255,255,255,.05)}
+  tr.cls td:first-child{font-weight:800}
+  tr.cls.zero td{opacity:.5}
+  .meter{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;min-width:90px}
+  .meter i{display:block;height:100%;background:var(--flame);box-shadow:0 0 8px var(--flame)}
+
+  .girls td{padding:0 10px 14px;background:rgba(255,255,255,.03)}
+  .girl{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .girl:last-child{border-bottom:none}
+  .girl .n{flex:0 0 190px;font-weight:700}
+  .girl .t{opacity:.55;font-size:13px;margin-inline-start:auto}
+  .dots{display:flex;gap:6px}
+  .dot{width:20px;height:28px;border-radius:5px 5px 8px 8px;border:2px solid color-mix(in srgb,var(--c) 30%,transparent);position:relative}
+  .dot.part{border-color:color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 18%,transparent)}
+  .dot.lit{border-color:var(--c);background:var(--c);box-shadow:0 0 8px var(--c)}
+  .dot.lit::before{content:"";position:absolute;top:-9px;left:5px;width:6px;height:8px;border-radius:50% 50% 40% 40%;background:var(--flame);box-shadow:0 0 6px var(--flame)}
+
+  .search{width:100%;max-width:320px;padding:9px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px}
+  .search:focus{outline:none;border-color:var(--flame)}
+  .legend{display:flex;gap:16px;align-items:center;font-size:14px;opacity:.85;margin:8px 0 0;flex-wrap:wrap}
+  .legend .dot{display:inline-block;vertical-align:middle;margin-inline-end:4px;--c:#3ec9ff}
+
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,40,.9);z-index:9}
+  .card{width:min(380px,100%);padding:28px;border-radius:24px;text-align:center;border:3px solid var(--frame);
+    box-shadow:0 0 10px var(--frame),0 0 30px rgba(122,77,255,.5);background:rgba(8,12,50,.95)}
+  .card h2{margin:0 0 12px;font-size:46px}
+  .card input{width:100%;padding:11px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:18px;text-align:center}
+  .btn{width:100%;margin-top:12px;padding:11px;border:none;border-radius:14px;cursor:pointer;font:inherit;font-size:19px;font-weight:800;color:#1b1450;background:var(--flame)}
+  .err{color:#ff8fa8;font-weight:700;min-height:22px;margin-top:10px}
+  .muted{opacity:.6}
+  @media (max-width:700px){ .girl{flex-wrap:wrap} .girl .n{flex-basis:100%} .daynames{font-size:11px} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app" hidden>
+  <header>
+    <div>
+      <h1 class="neon">מְעַקֵּב: מוֹסִיפוֹת אוֹר בַּחֲנֻכָּה</h1>
+      <div class="sub" id="updated"></div>
+    </div>
+    <div class="tools"><button id="refresh">רענון</button><button id="csv">הורדה לאקסל</button><button id="out">יציאה</button></div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <h2 class="neon">נֵרוֹת שֶׁהֻדְלְקוּ בְּכָל יוֹם</h2>
+  <div class="daybars" id="bars"></div>
+  <div class="daynames" id="daynames"></div>
+
+  <h2 class="neon">לְפִי כִּיתוֹת</h2>
+  <input class="search" id="q" placeholder="חיפוש תלמידה לפי שם">
+  <div class="legend"><span><span class="dot lit"></span>נר דולק (כל המשימות)</span><span><span class="dot part"></span>חלק מהמשימות</span><span><span class="dot"></span>לא סומן</span></div>
+  <table>
+    <thead><tr><th>כיתה</th><th>בנות שנכנסו</th><th>נרות דולקים</th><th>ממוצע לבת</th><th>השלימו 8 נרות</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<div class="overlay" id="login">
+  <form class="card" id="loginForm">
+    <h2 class="neon">כְּנִיסָה לַמַּעֲקָב</h2>
+    <input id="key" type="password" placeholder="סיסמת מעקב" autocomplete="current-password">
+    <button class="btn">כניסה</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<script>
+const API_URL = new URLSearchParams(location.search).has('local') ? '' : 'https://script.google.com/macros/s/AKfycbzplu_IajxMGmVkBeDsCiWHjhclrpPZoe9m6ZpGVcA7hpEvWTlE050480mQy4OmHykV/exec';
+const DAYS = [
+  {n:'שבת כ״ה',c:'#b44dff'},{n:'ראשון כ״ו',c:'#3ec9ff'},{n:'שני כ״ז',c:'#ff3b5c'},{n:'שלישי כ״ח',c:'#ff7a2e'},
+  {n:'רביעי כ״ט',c:'#7bdc3a'},{n:'חמישי ל׳',c:'#ffc23d'},{n:'שישי א׳ טבת',c:'#6b4dff'},{n:'שבת ב׳ טבת',c:'#ff9d3d'}];
+const $=id=>document.getElementById(id);
+let data=null, open=new Set();
+
+/* local test data (?local) */
+function fakeData(){
+  const classes=['כיתה א1','כיתה א2','כיתה ב1','כיתה ג1','כיתה ד1','כיתה ה1','כיתה ו1'];
+  const tasks=[6,5,5,5,5,5,6,4], first=['חיה','מושקא','רבקה','שרה','לאה','חנה','דבורה','אסתר'], last=['כהן','לוי','גולד','פרידמן','שפירא'];
+  const rows=[];
+  classes.forEach((cls,ci)=>{ if(ci===3) return; for(let k=0;k<4+ci;k++){
+    rows.push({cls,name:first[(k+ci)%8]+' '+last[k%5],time:'08.12 19:'+String(10+k).padStart(2,'0'),
+      days:tasks.map((t,d)=> d>3?'' : Math.random()<.25?'' : Array.from({length:t},()=>Math.random()<.82?1:0).join(''))});
+  }});
+  return {ok:true,classes,tasks,rows};
+}
+async function load(key){
+  if(!API_URL) return key==='test'?fakeData():{ok:false};
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'ch-admin',key})});
+  return r.json();
+}
+
+function state(v,t){ if(!v) return 0; const ones=[...v].slice(0,t).filter(x=>x==='1').length; return ones===t?2:ones?1:0; }
+function esc(s){ return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
+
+function render(){
+  const {rows,tasks,classes}=data, q=$('q').value.trim();
+  rows.forEach(r=>{ r.st=r.days.map((v,d)=>state(v,tasks[d])); r.lit=r.st.filter(x=>x===2).length; });
+  const girls=rows.length, lit=rows.reduce((a,r)=>a+r.lit,0), full=rows.filter(r=>r.lit===8).length;
+  const active=new Set(rows.map(r=>r.cls)).size;
+  $('stats').innerHTML=[
+    [girls,'בנות נכנסו ודיווחו'],[lit,'נרות דולקים בכל בית הספר'],
+    [girls?(lit/girls).toFixed(1):0,'ממוצע נרות לבת'],[full,'בנות שהדליקו את כל 8 הנרות'],
+    [active+' / '+classes.length,'כיתות משתתפות']
+  ].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
+
+  const perDay=DAYS.map((_,d)=>rows.filter(r=>r.st[d]===2).length), mx=Math.max(1,...perDay);
+  $('bars').innerHTML=perDay.map((v,d)=>'<div class="bar" style="--c:'+DAYS[d].c+'"><em>'+v+'</em><i style="height:'+(v/mx*80)+'%"></i></div>').join('');
+  $('daynames').innerHTML=DAYS.map(d=>'<div>'+d.n+'</div>').join('');
+
+  const list=classes.map(cls=>{
+    const g=rows.filter(r=>r.cls===cls), l=g.reduce((a,r)=>a+r.lit,0);
+    return {cls,g,l,avg:g.length?l/g.length:0,full:g.filter(r=>r.lit===8).length};
+  });
+  // add any class name that appears in the sheet but not in the list
+  rows.forEach(r=>{ if(!classes.includes(r.cls) && !list.some(x=>x.cls===r.cls)){ const g=rows.filter(x=>x.cls===r.cls); const l=g.reduce((a,x)=>a+x.lit,0); list.push({cls:r.cls,g,l,avg:l/g.length,full:g.filter(x=>x.lit===8).length}); } });
+
+  $('rows').innerHTML=list.map(c=>{
+    const shown=q? c.g.filter(r=>r.name.includes(q)) : c.g;
+    if(q && !shown.length) return '';
+    const isOpen=open.has(c.cls)||!!q;
+    let h='<tr class="cls'+(c.g.length?'':' zero')+'" data-c="'+esc(c.cls)+'"><td>'+esc(c.cls)+'</td><td>'+c.g.length+'</td><td>'+c.l+'</td><td>'+c.avg.toFixed(1)+
+      '</td><td>'+c.full+'</td><td><div class="meter"><i style="width:'+(c.avg/8*100)+'%"></i></div></td></tr>';
+    if(isOpen) h+='<tr class="girls"><td colspan="6">'+(shown.length? shown.slice().sort((a,b)=>b.lit-a.lit||a.name.localeCompare(b.name,'he')).map(r=>
+      '<div class="girl"><span class="n">'+esc(r.name)+'</span><span class="dots">'+
+      r.st.map((s,d)=>'<span class="dot'+(s===2?' lit':s===1?' part':'')+'" style="--c:'+DAYS[d].c+'" title="'+DAYS[d].n+'"></span>').join('')+
+      '</span><span class="muted">'+r.lit+'/8</span><span class="t">עודכן '+esc(r.time)+'</span></div>').join('') : '<div class="muted" style="padding:8px 0">עוד אף בת מהכיתה לא נכנסה</div>')+'</td></tr>';
+    return h;
+  }).join('');
+  $('updated').textContent='נטען '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · לחצי על כיתה כדי לראות את הבנות';
+}
+
+$('rows').addEventListener('click',e=>{
+  const tr=e.target.closest('tr.cls'); if(!tr) return;
+  const c=tr.dataset.c; open.has(c)?open.delete(c):open.add(c); render();
+});
+$('q').addEventListener('input',render);
+
+async function enter(key){
+  $('err').textContent='';
+  try{
+    const r=await load(key);
+    if(!r.ok){ $('err').textContent='סיסמה שגויה'; localStorage.removeItem('chanuka-admin'); $('login').hidden=false; return; }
+    localStorage.setItem('chanuka-admin',key);
+    data=r; $('login').hidden=true; $('app').hidden=false; render();
+  }catch(_){ $('err').textContent='אין חיבור, נסי שוב'; $('login').hidden=false; }
+}
+$('loginForm').addEventListener('submit',e=>{ e.preventDefault(); enter($('key').value.trim()); });
+$('refresh').onclick=()=>enter(localStorage.getItem('chanuka-admin'));
+$('out').onclick=()=>{ localStorage.removeItem('chanuka-admin'); location.reload(); };
+$('csv').onclick=()=>{
+  const head=['כיתה','שם','נרות דולקים',...DAYS.map(d=>d.n),'עדכון אחרון'];
+  const word=s=>s===2?'דלק':s===1?'חלקי':'';
+  const lines=[head,...data.rows.map(r=>[r.cls,r.name,r.lit,...r.st.map(word),r.time])]
+    .map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='מעקב חנוכה.csv'; a.click();
+};
+
+const saved=localStorage.getItem('chanuka-admin');
+if(saved){ $('login').hidden=true; enter(saved); }
+</script>
+</body>
+</html>

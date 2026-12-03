@@ -175,6 +175,18 @@ body{
 .celebrate h2{font-size:46px}
 .celebrate p{font-size:19px;color:var(--ink-soft)}
 
+/* daily pizza winner */
+.win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(4,8,36,.82);backdrop-filter:blur(6px)}
+.win .card{position:relative;width:min(460px,100%);padding:26px 26px 24px;text-align:center;border-top:3px solid var(--gold);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.win img{display:block;width:min(260px,70%);margin:-70px auto 4px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+.win h2{font-size:34px;margin:0 0 12px}
+.win .msg{font-size:21px;line-height:1.5;margin:0;color:#fff}
+.win .msg b{color:var(--gold-soft)}
+.win .small{font-size:15px;color:var(--ink-soft);margin:14px 0 18px}
+.win .btn{width:100%}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none}
+
 @media (max-width:860px){
   .intro-card{padding:28px 22px}
   .day{grid-template-columns:1fr}
@@ -273,6 +285,17 @@ body{
   </div>
 </div>
 
+<div class="win" id="win" hidden>
+  <div class="card">
+    <img src="assets/pizza.webp" alt="פיצה משפחתית">
+    <h2 class="title">יֵשׁ לָנוּ זוֹכָה!</h2>
+    <p class="msg">בְּרָכוֹת לְמִשְׁפַּחַת הַתַּלְמִידָה <b id="winName"></b> עַל הַזְּכִיָּה בְּפִנּוּק מִשְׁפַּחְתִּי!</p>
+    <p class="small">עַל מְנַת לְקַבֵּל אֶת הַזְּכִיָּה יֵשׁ לִיצוֹר קֶשֶׁר עִם הַמּוֹרָה מוּשִׁי</p>
+    <button class="btn btn-primary" id="winOk">לְהַדְלָקַת הַנֵּרוֹת</button>
+  </div>
+</div>
+<canvas id="confetti" hidden></canvas>
+
 <div class="saving" id="saving">שומרת…</div>
 
 <script>
@@ -337,6 +360,7 @@ async function api(body){
 }
 function localApi(b){
   const key='chanuka-local-'+b.code+'-'+b.name;
+  if(b.kind==='ch-winner') return Q.has('winner') ? {ok:true,date:'2026-12-06',cls:'ה׳2',name:'חיה כהן'} : {ok:true,none:true};
   if(b.kind==='ch-class'){ const c=LOCAL_CLASSES[b.code]; return c?{ok:true,...c}:{ok:false}; }
   if(b.kind==='ch-load') return {ok:true,days:JSON.parse(localStorage.getItem(key)||'{}')};
   if(b.kind==='ch-save'){ const s=JSON.parse(localStorage.getItem(key)||'{}'); s[b.day]=b.marks; localStorage.setItem(key,JSON.stringify(s)); return {ok:true}; }
@@ -439,7 +463,30 @@ async function save(d){
 $('prev').onclick=()=>{ if(sel>0){ sel--; render(); } };
 $('next').onclick=()=>{ if(sel<7&&canView(DAYS[sel+1])){ sel++; render(); } };
 $('celebrateOk').onclick=()=>{ $('celebrate').hidden=true; };
-$('introGo').onclick=()=>{ if(me) start(); else { $('login').hidden=false; $('code').focus(); } };
+function enter(){ if(me) start(); else { $('login').hidden=false; $('code').focus(); } }
+/* daily pizza draw: shown once per draw, when entering the site */
+let winner=null;
+api({kind:'ch-winner'}).then(r=>{ if(r&&r.ok&&!r.none) winner=r; }).catch(()=>{});
+$('introGo').onclick=()=>{
+  if(winner && !localStorage.getItem('chanuka-win-seen-'+winner.date)){
+    $('winName').textContent=winner.name+(winner.cls?' ('+winner.cls+')':'');
+    $('win').hidden=false; confetti();
+  } else enter();
+};
+$('winOk').onclick=()=>{ localStorage.setItem('chanuka-win-seen-'+winner.date,'1'); $('win').hidden=true; enter(); };
+function confetti(){
+  const c=$('confetti'), x=c.getContext('2d'), cols=DAYS.map(d=>d.c).concat(['#f3c45a','#fff1b8','#ffffff']);
+  c.hidden=false; c.width=innerWidth*devicePixelRatio; c.height=innerHeight*devicePixelRatio; x.scale(devicePixelRatio,devicePixelRatio);
+  const P=Array.from({length:180},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,w:6+Math.random()*6,h:9+Math.random()*8,
+    vy:2+Math.random()*3,vx:-1+Math.random()*2,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function step(t){
+    x.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(p=>{ p.y+=p.vy; p.x+=p.vx+Math.sin((t+p.r*300)/400); p.r+=p.vr;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r))); x.restore(); });
+    if(t-t0<5500) requestAnimationFrame(step); else { x.clearRect(0,0,innerWidth,innerHeight); c.hidden=true; }
+  })(t0);
+}
 $('logout').onclick=()=>{ localStorage.removeItem('chanuka-me'); location.reload(); };
 
 /* ===== login ===== */

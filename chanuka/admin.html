@@ -89,6 +89,11 @@
 
   <div class="stats" id="stats"></div>
 
+  <div id="winBox" hidden>
+    <h2 class="neon">הַגְרָלוֹת הַפִּיצָה</h2>
+    <table><thead><tr><th>הגרלה של</th><th>הזוכה</th><th>כיתה</th><th>השתתפו בהגרלה</th><th>זמן ההגרלה</th></tr></thead><tbody id="wins"></tbody></table>
+  </div>
+
   <h2 class="neon">נֵרוֹת שֶׁהֻדְלְקוּ בְּכָל יוֹם</h2>
   <div class="daybars" id="bars"></div>
   <div class="daynames" id="daynames"></div>
@@ -128,7 +133,7 @@ function fakeData(){
     rows.push({cls,name:first[(k+ci)%8]+' '+last[k%5],time:'08.12 19:'+String(10+k).padStart(2,'0'),
       days:tasks.map((t,d)=> d>3?'' : Math.random()<.25?'' : Array.from({length:t},()=>Math.random()<.82?1:0).join(''))});
   }});
-  return {ok:true,classes,tasks,rows};
+  return {ok:true,classes,tasks,rows,winners:[{date:'2026-12-05',cls:'כיתה ב1',name:'רבקה לוי',time:'05.12 23:04',count:'41'},{date:'2026-12-06',cls:'',name:'',time:'06.12 23:10',count:'0'}]};
 }
 async function load(key){
   if(!API_URL) return key==='test'?fakeData():{ok:false};
@@ -150,6 +155,10 @@ function render(){
     [active+' / '+classes.length,'כיתות משתתפות']
   ].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
 
+  const DRAW=['2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12'];
+  const wins=(data.winners||[]).slice().reverse();
+  $('winBox').hidden=!wins.length;
+  $('wins').innerHTML=wins.map(w=>{ const i=DRAW.indexOf(w.date); return '<tr><td>'+(i>=0?esc(DAYS[i].n):esc(w.date))+'</td><td><b>'+(w.name?esc(w.name):'<span class="muted">אין משתתפות</span>')+'</b></td><td>'+esc(w.cls)+'</td><td>'+esc(w.count)+'</td><td class="muted">'+esc(w.time)+'</td></tr>'; }).join('');
   const perDay=DAYS.map((_,d)=>rows.filter(r=>r.st[d]===2).length), mx=Math.max(1,...perDay);
   $('bars').innerHTML=perDay.map((v,d)=>'<div class="bar" style="--c:'+DAYS[d].c+'"><em>'+v+'</em><i style="height:'+(v/mx*80)+'%"></i></div>').join('');
   $('daynames').innerHTML=DAYS.map(d=>'<div>'+d.n+'</div>').join('');

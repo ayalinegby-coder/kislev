@@ -175,13 +175,28 @@ body{
 .celebrate h2{font-size:46px}
 .celebrate p{font-size:19px;color:var(--ink-soft)}
 
-/* daily pizza winner */
+/* daily pizza winner – colorful, in the 8 candle colors */
 .win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(4,8,36,.82);backdrop-filter:blur(6px)}
-.win .card{position:relative;width:min(460px,100%);padding:26px 26px 24px;text-align:center;border-top:3px solid var(--gold);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
-.win img{display:block;width:min(260px,70%);margin:-70px auto 4px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
-.win h2{font-size:34px;margin:0 0 12px}
-.win .msg{font-size:21px;line-height:1.5;margin:0;color:#fff}
-.win .msg b{color:var(--gold-soft)}
+.win .card{position:relative;width:min(480px,100%);padding:26px 26px 24px;text-align:center;border:none;border-radius:26px;
+  background:
+    radial-gradient(60% 45% at 0% 0%,rgba(180,77,255,.45),transparent 70%),
+    radial-gradient(60% 45% at 100% 0%,rgba(62,201,255,.4),transparent 70%),
+    radial-gradient(70% 50% at 0% 100%,rgba(255,77,109,.38),transparent 70%),
+    radial-gradient(70% 50% at 100% 100%,rgba(123,220,58,.32),transparent 70%),
+    #0b1550;
+  animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.win .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:4px;pointer-events:none;
+  background:linear-gradient(90deg,#b44dff,#3ec9ff,#7bdc3a,#ffd23d,#ff8a2e,#ff4d6d,#7a5cff,#b44dff);background-size:200% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:rainbow 4s linear infinite}
+@keyframes rainbow{to{background-position:200% 0}}
+.win img{display:block;width:min(250px,66%);margin:-74px auto 2px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+.win .thanks{font-size:19px;font-weight:700;line-height:1.45;margin:4px 0 6px;
+  background:linear-gradient(90deg,#d58cff,#7fdcff,#a6ec72,#ffe066,#ffab66,#ff8098);-webkit-background-clip:text;background-clip:text;color:transparent}
+.win h2{font-size:40px;margin:0 0 12px}
+.win .msg{font-size:20px;line-height:1.55;margin:0;color:#fff}
+.win .msg b{display:inline-block;padding:1px 12px;margin:2px 0;border-radius:999px;color:#2a1600;
+  background:linear-gradient(90deg,#ffe066,#ffab66,#ff8098);font-weight:700}
 .win .small{font-size:15px;color:var(--ink-soft);margin:14px 0 18px}
 .win .btn{width:100%}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
@@ -288,6 +303,7 @@ body{
 <div class="win" id="win" hidden>
   <div class="card">
     <img src="assets/pizza.webp" alt="פיצה משפחתית">
+    <p class="thanks">יִישַׁר כֹּחַ לְכָל הַבָּנוֹת שֶׁהוֹסִיפוּ אֶתְמוֹל אוֹר וְדִוְּחוּ בָּאֲתָר,</p>
     <h2 class="title">יֵשׁ לָנוּ זוֹכָה!</h2>
     <p class="msg">בְּרָכוֹת לְמִשְׁפַּחַת הַתַּלְמִידָה <b id="winName"></b> עַל הַזְּכִיָּה בְּפִנּוּק מִשְׁפַּחְתִּי!</p>
     <p class="small">עַל מְנַת לְקַבֵּל אֶת הַזְּכִיָּה יֵשׁ לִיצוֹר קֶשֶׁר עִם הַמּוֹרָה מוּשִׁי</p>

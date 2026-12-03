@@ -74,20 +74,18 @@ body{
 
 /* ===== opening screen ===== */
 #intro{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px}
-.intro-card{width:min(940px,100%);padding:40px 40px 34px;display:grid;grid-template-columns:1fr 270px;gap:38px;align-items:center}
+.intro-card{width:min(720px,100%);padding:40px 40px 34px;text-align:center}
 .intro-card h1{font-size:clamp(52px,7.6vw,88px)}
-.intro-text p{font-size:18px;line-height:1.7;color:var(--ink-soft);margin:18px 0 0;max-width:46ch}
-.dedication{margin-top:24px;padding-top:20px;border-top:1px solid var(--gold-line)}
-.dedication .big{font-size:23px;font-weight:700;color:var(--gold-soft)}
-.dedication .small{font-size:15px;color:var(--ink-soft);margin-inline-start:6px}
-.intro-go{margin-top:28px}
-.photo{margin:0;text-align:center}
+.intro-card .lead{font-size:18px;line-height:1.7;color:var(--ink-soft);margin:18px auto 0;max-width:46ch}
+.intro-go{margin-top:26px}
+.dedication{margin-top:30px;padding-top:26px;border-top:1px solid var(--gold-line)}
+.dedication .big{font-size:24px;font-weight:700;color:var(--gold-soft);line-height:1.4}
+.dedication .small{font-size:15px;color:var(--ink-soft);margin-top:6px}
+.photo{margin:20px auto 0;width:min(240px,70%)}
 .photo .ph{padding:10px;border-radius:20px;background:linear-gradient(160deg,#f7dc93,#b98426 55%,#f2cf7c);box-shadow:var(--shadow)}
 .photo .ph div{padding:4px;border-radius:13px;background:#0a1450}
 .photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:42% 20%;border-radius:10px}
 .photo figcaption{margin-top:12px;font-weight:600;color:var(--gold-soft)}
-.photo .memorial{display:flex;justify-content:center;margin:0 0 6px;--cwid:16px;--ratio:2.6}
-.photo .memorial .candle{margin-top:34px}
 
 /* ===== login ===== */
 .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,36,.8);backdrop-filter:blur(6px)}
@@ -178,8 +176,7 @@ body{
 .celebrate p{font-size:19px;color:var(--ink-soft)}
 
 @media (max-width:860px){
-  .intro-card{grid-template-columns:1fr;padding:28px 22px}
-  .photo{max-width:200px;margin:0 auto;order:-1}
+  .intro-card{padding:28px 22px}
   .day{grid-template-columns:1fr}
 }
 @media (max-width:520px){
@@ -195,20 +192,18 @@ body{
 <!-- ===== opening screen ===== -->
 <section id="intro">
   <div class="intro-card card">
-    <div class="intro-text">
-      <h1 class="title">מוֹסִיפוֹת בָּאוֹר!</h1>
-      <p>מֵחֲנֻכָּה אֲנַחְנוּ לוֹמְדוֹת שֶׁכַּאֲשֶׁר יֵשׁ חֹשֶׁךְ בָּעוֹלָם, דַּוְקָא אָז הַזְּמַן לְהוֹסִיף בָּאוֹר.<br>
-         בְּכָל יוֹם נְבַצֵּעַ מְשִׂימוֹת לְסֵדֶר יוֹם חֲסִידִי, וְנִלְמַד הֲלָכָה יוֹמִית.</p>
-      <div class="dedication">
-        <span class="big">הַמִּבְצָע לְעִלּוּי נִשְׁמַת אֲלֶכְּסַנְדֶּר בֶּן שִׂמְחָה</span>
-        <span class="small">סַבָּא שֶׁל הַמּוֹרָה מוּשִׁי, שֶׁנֶּהֱרַג בְּפִיגּוּעַ בְּאוֹסְטְרַלְיָה בַּחֲנֻכָּה שֶׁעָבַר</span>
-      </div>
-      <button class="btn btn-primary intro-go" id="introGo">לְהַדְלָקַת הַנֵּרוֹת</button>
+    <h1 class="title">מוֹסִיפוֹת בָּאוֹר!</h1>
+    <p class="lead">מֵחֲנֻכָּה אֲנַחְנוּ לוֹמְדוֹת שֶׁכַּאֲשֶׁר יֵשׁ חֹשֶׁךְ בָּעוֹלָם, דַּוְקָא אָז הַזְּמַן לְהוֹסִיף בָּאוֹר.<br>
+       בְּכָל יוֹם נְבַצֵּעַ מְשִׂימוֹת לְסֵדֶר יוֹם חֲסִידִי, וְנִלְמַד הֲלָכָה יוֹמִית.</p>
+    <button class="btn btn-primary intro-go" id="introGo">לְהַדְלָקַת הַנֵּרוֹת</button>
+    <div class="dedication">
+      <div class="big">הַמִּבְצָע לְעִלּוּי נִשְׁמַת אֲלֶכְּסַנְדֶּר בֶּן שִׂמְחָה</div>
+      <div class="small">סַבָּא שֶׁל הַמּוֹרָה מוּשִׁי, שֶׁנֶּהֱרַג בְּפִיגּוּעַ בְּאוֹסְטְרַלְיָה בַּחֲנֻכָּה שֶׁעָבַר</div>
+      <figure class="photo">
+        <div class="ph"><div><img src="assets/alexander.jpg" alt="אלכסנדר בן שמחה ז״ל"></div></div>
+        <figcaption>אֲלֶכְּסַנְדֶּר בֶּן שִׂמְחָה ז״ל</figcaption>
+      </figure>
     </div>
-    <figure class="photo">
-      <div class="ph"><div><img src="assets/alexander.jpg" alt="אלכסנדר בן שמחה ז״ל"></div></div>
-      <figcaption>אֲלֶכְּסַנְדֶּר בֶּן שִׂמְחָה ז״ל</figcaption>
-    </figure>
   </div>
 </section>
 

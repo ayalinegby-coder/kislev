@@ -127,11 +127,11 @@ let data=null, open=new Set();
 /* local test data (?local) */
 function fakeData(){
   const classes=['כיתה א1','כיתה א2','כיתה ב1','כיתה ג1','כיתה ד1','כיתה ה1','כיתה ו1'];
-  const tasks=[6,5,5,5,5,5,6,4], first=['חיה','מושקא','רבקה','שרה','לאה','חנה','דבורה','אסתר'], last=['כהן','לוי','גולד','פרידמן','שפירא'];
+  const tasks=[7,5,5,5,5,5,6,4], first=['חיה','מושקא','רבקה','שרה','לאה','חנה','דבורה','אסתר'], last=['כהן','לוי','גולד','פרידמן','שפירא'];
   const rows=[];
   classes.forEach((cls,ci)=>{ if(ci===3) return; for(let k=0;k<4+ci;k++){
     rows.push({cls,name:first[(k+ci)%8]+' '+last[k%5],time:'08.12 19:'+String(10+k).padStart(2,'0'),
-      days:tasks.map((t,d)=> d>3?'' : Math.random()<.25?'' : Array.from({length:t},()=>Math.random()<.82?1:0).join(''))});
+      days:tasks.map((t,d)=> d>3?'' : Math.random()<.25?'' : Array.from({length:t},()=>Math.random()<.82?1:0).join('')),chapters:k%3?String(5+k*3):''});
   }});
   return {ok:true,classes,tasks,rows,winners:[{date:'2026-12-05',cls:'כיתה ב1',name:'רבקה לוי',time:'05.12 23:04',count:'41'},{date:'2026-12-06',cls:'',name:'',time:'06.12 23:10',count:'0'}]};
 }
@@ -179,7 +179,7 @@ function render(){
     if(isOpen) h+='<tr class="girls"><td colspan="6">'+(shown.length? shown.slice().sort((a,b)=>b.lit-a.lit||a.name.localeCompare(b.name,'he')).map(r=>
       '<div class="girl"><span class="n">'+esc(r.name)+'</span><span class="dots">'+
       r.st.map((s,d)=>'<span class="dot'+(s===2?' lit':s===1?' part':'')+'" style="--c:'+DAYS[d].c+'" title="'+DAYS[d].n+'"></span>').join('')+
-      '</span><span class="muted">'+r.lit+'/8</span><span class="t">עודכן '+esc(r.time)+'</span></div>').join('') : '<div class="muted" style="padding:8px 0">עוד אף בת מהכיתה לא נכנסה</div>')+'</td></tr>';
+      '</span><span class="muted">'+r.lit+'/8</span>'+(r.chapters?'<span class="t">תהילים: '+esc(r.chapters)+' פרקים</span>':'')+'<span class="t">עודכן '+esc(r.time)+'</span></div>').join('') : '<div class="muted" style="padding:8px 0">עוד אף בת מהכיתה לא נכנסה</div>')+'</td></tr>';
     return h;
   }).join('');
   $('updated').textContent='נטען '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · לחצי על כיתה כדי לראות את הבנות';
@@ -204,9 +204,9 @@ $('loginForm').addEventListener('submit',e=>{ e.preventDefault(); enter($('key')
 $('refresh').onclick=()=>enter(localStorage.getItem('chanuka-admin'));
 $('out').onclick=()=>{ localStorage.removeItem('chanuka-admin'); location.reload(); };
 $('csv').onclick=()=>{
-  const head=['כיתה','שם','נרות דולקים',...DAYS.map(d=>d.n),'עדכון אחרון'];
+  const head=['כיתה','שם','נרות דולקים',...DAYS.map(d=>d.n),'פרקי תהילים – שבת מברכים','עדכון אחרון'];
   const word=s=>s===2?'דלק':s===1?'חלקי':'';
-  const lines=[head,...data.rows.map(r=>[r.cls,r.name,r.lit,...r.st.map(word),r.time])]
+  const lines=[head,...data.rows.map(r=>[r.cls,r.name,r.lit,...r.st.map(word),r.chapters||'',r.time])]
     .map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));

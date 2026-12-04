@@ -155,6 +155,12 @@ body{
 .tasks label:has(input:checked){color:#fff;border-color:color-mix(in srgb,var(--c) 45%,transparent)}
 .tasks input:disabled{cursor:not-allowed;opacity:.5}
 .tasks input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tasks .chap{display:flex;gap:10px;align-items:center;padding:0 12px 0 0;margin-top:-4px;font-size:15px;color:var(--ink-soft)}
+.tasks .chap label{white-space:nowrap}
+.tasks .chap input{appearance:none;width:130px;height:auto;border-radius:12px;padding:6px 12px;cursor:text;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.25);color:#fff;font:inherit;font-size:16px}
+.tasks .chap input:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.tasks .chap input::after{display:none}
 .note{margin:14px 0 0;font-size:15px;font-weight:600;color:var(--gold-soft)}
 .note:empty{display:none}
 
@@ -332,7 +338,8 @@ const DAYS = [
     'עָזַרְתִּי בַּבַּיִת',
     'הִשְׁתַּתַּפְתִּי בְּהַדְלָקַת נֵרוֹת חֲנֻכָּה בְּמוֹצָ״שׁ',
     'קָרָאתִי קְרִיאַת שְׁמַע',
-    'הִשְׁתַּתַּפְתִּי בְּהַדְלָקַת נֵרוֹת חֲנֻכָּה בְּעֶרֶב שַׁבָּת']},
+    'הִשְׁתַּתַּפְתִּי בְּהַדְלָקַת נֵרוֹת חֲנֻכָּה בְּעֶרֶב שַׁבָּת',
+    'אָמַרְתִּי תְּהִלִּים בְּשַׁבָּת מְבָרְכִים'], chapters:true},
   {label:'יוֹם רִאשׁוֹן כ״ו כִּסְלֵו', short:'ראשון כ״ו', date:'2026-12-06', c:'#3ec9ff', tasks:WEEKDAY},
   {label:'יוֹם שֵׁנִי כ״ז כִּסְלֵו', short:'שני כ״ז', date:'2026-12-07', c:'#ff4d6d', tasks:WEEKDAY},
   {label:'יוֹם שְׁלִישִׁי כ״ח כִּסְלֵו', short:'שלישי כ״ח', date:'2026-12-08', c:'#ff8a2e', tasks:WEEKDAY},
@@ -378,14 +385,14 @@ function localApi(b){
   const key='chanuka-local-'+b.code+'-'+b.name;
   if(b.kind==='ch-winner') return Q.has('winner') ? {ok:true,date:'2026-12-06',cls:'ה׳2',name:'חיה כהן'} : {ok:true,none:true};
   if(b.kind==='ch-class'){ const c=LOCAL_CLASSES[b.code]; return c?{ok:true,...c}:{ok:false}; }
-  if(b.kind==='ch-load') return {ok:true,days:JSON.parse(localStorage.getItem(key)||'{}')};
-  if(b.kind==='ch-save'){ const s=JSON.parse(localStorage.getItem(key)||'{}'); s[b.day]=b.marks; localStorage.setItem(key,JSON.stringify(s)); return {ok:true}; }
+  if(b.kind==='ch-load') return {ok:true,days:JSON.parse(localStorage.getItem(key)||'{}'),chapters:localStorage.getItem(key+'-ch')||''};
+  if(b.kind==='ch-save'){ const s=JSON.parse(localStorage.getItem(key)||'{}'); s[b.day]=b.marks; localStorage.setItem(key,JSON.stringify(s)); if(typeof b.chapters==='string') localStorage.setItem(key+'-ch',b.chapters); return {ok:true}; }
 }
 
 /* ===== state ===== */
 const $=id=>document.getElementById(id);
 let me = JSON.parse(localStorage.getItem('chanuka-me')||'null');
-let marks = {}, sel = 0, celebrated = false;
+let marks = {}, sel = 0, celebrated = false, chapters = '';
 const isLit = i => { const a=marks[i]||[]; return DAYS[i].tasks.every((_,j)=>a[j]); };
 const doneCount = i => { const a=marks[i]||[]; return DAYS[i].tasks.filter((_,j)=>a[j]).length; };
 function flameHTML(fw){ return '<div class="flame" style="--fw:'+fw+'px"><div class="halo"></div><div class="body"></div><div class="core"></div><div class="tip"></div></div>'; }
@@ -441,7 +448,9 @@ function render(){
   $('dayTitle').textContent=d.label;
   $('dayNight').textContent=NIGHT[sel];
   const arr=marks[sel]||[];
-  $('tasks').innerHTML=d.tasks.map((t,j)=>'<li><label><input type="checkbox" data-t="'+j+'"'+(arr[j]?' checked':'')+(report?'':' disabled')+'><span>'+t+'</span></label></li>').join('');
+  $('tasks').innerHTML=d.tasks.map((t,j)=>'<li><label><input type="checkbox" data-t="'+j+'"'+(arr[j]?' checked':'')+(report?'':' disabled')+'><span>'+t+'</span></label></li>').join('')
+    + (d.chapters ? '<li class="chap"><label for="chapters">מִסְפַּר הַפְּרָקִים שֶׁאָמַרְתִּי:</label><input id="chapters" maxlength="30" autocomplete="off"'+(report?'':' disabled')+'></li>' : '');
+  if(d.chapters) $('chapters').value=chapters;
   $('dayNote').textContent = !report ? (d.shabbat ? 'אפשר יהיה לסמן במוצאי שבת' : 'אפשר יהיה לסמן ביום עצמו, '+d.short)
     : lit[sel] ? 'כל הכבוד! הנר דולק' : '';
 
@@ -460,7 +469,8 @@ function render(){
 /* ===== ticking + save ===== */
 let saveTimer={};
 $('tasks').addEventListener('change',e=>{
-  const inp=e.target, t=+inp.dataset.t, d=sel;
+  const inp=e.target; if(inp.type!=='checkbox') return;
+  const t=+inp.dataset.t, d=sel;
   const arr=(marks[d]||DAYS[d].tasks.map(()=>0)).slice(); arr[t]=inp.checked?1:0; marks[d]=arr;
   localStorage.setItem('chanuka-marks-'+me.code+'-'+me.name, JSON.stringify(marks));
   render();
@@ -469,11 +479,20 @@ $('tasks').addEventListener('change',e=>{
 async function save(d){
   const s=$('saving'); s.textContent='שומרת…'; s.className='saving show';
   try{
-    const r=await api({kind:'ch-save',code:me.code,name:me.name,day:d,marks:marks[d]});
+    const body={kind:'ch-save',code:me.code,name:me.name,day:d,marks:marks[d]||DAYS[d].tasks.map(()=>0)};
+    if(DAYS[d].chapters) body.chapters=chapters;
+    const r=await api(body);
     if(!r||!r.ok) throw 0;
     s.textContent='נשמר ✓'; setTimeout(()=>s.classList.remove('show'),1200);
   }catch(_){ s.textContent='לא נשמר – בדקי חיבור לאינטרנט'; s.className='saving show err'; setTimeout(()=>save(d),5000); }
 }
+
+$('tasks').addEventListener('input',e=>{
+  if(e.target.id!=='chapters') return;
+  chapters=e.target.value.slice(0,30); const d=sel;
+  localStorage.setItem('chanuka-chapters-'+me.code+'-'+me.name, chapters);
+  clearTimeout(saveTimer[d]); saveTimer[d]=setTimeout(()=>save(d),1000);
+});
 
 /* ===== navigation ===== */
 $('prev').onclick=()=>{ if(sel>0){ sel--; render(); } };
@@ -536,10 +555,11 @@ async function start(){
   $('login').hidden=true; $('intro').hidden=true; $('main').hidden=false;
   $('whoName').textContent=me.name+' · '+me.cls;
   marks=JSON.parse(localStorage.getItem('chanuka-marks-'+me.code+'-'+me.name)||'{}');
+  chapters=localStorage.getItem('chanuka-chapters-'+me.code+'-'+me.name)||'';
   celebrated = DAYS.every((_,i)=>isLit(i));   // do not re-celebrate on every visit
   buildMenorah(); sel=defaultDay(); render();
   if(!canView(DAYS[0])) $('status').textContent='חנוכה עוד לא התחיל. הנר הראשון ייפתח ביום שישי, ערב חנוכה';
-  try{ const r=await api({kind:'ch-load',code:me.code,name:me.name}); if(r&&r.ok){ marks=r.days||{}; celebrated=DAYS.every((_,i)=>isLit(i)); render(); } }catch(_){}
+  try{ const r=await api({kind:'ch-load',code:me.code,name:me.name}); if(r&&r.ok){ marks=r.days||{}; if(typeof r.chapters==='string' && (r.chapters || !chapters)) chapters=r.chapters; celebrated=DAYS.every((_,i)=>isLit(i)); render(); } }catch(_){}
 }
 let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!$('main').hidden){ buildMenorah(); render(); } },200); });
 
